@@ -1,30 +1,52 @@
 
-export module pipeline;
+import pipeline;
 
-import <vector>;
-import <concepts>;
-import <ranges>;
+#include <iostream>
+#include <vector>
+using namespace std;
 
-export template <typename T>
-concept Numeric = std::integral<T> || std::floating_point<T>;
-
-export template <Numeric T>
-std::vector<T> processData(const std::vector<T>& data)
+int main()
 {
-    std::vector<T> result;
+    vector<int> data = {-5, 10, 20, -3, 15, 30};
 
-    auto pipeline = data
-        | std::views::filter([](T value) {
-            return value > 0;
-        })
-        | std::views::transform([](T value) {
-            return value * 2;
-        });
+    vector<int> result = processData(data);
 
-    for (T value : pipeline)
+    cout << "====================================\n";
+    cout << "        DATA PIPELINE PROCESSOR     \n";
+    cout << "====================================\n";
+
+    cout << "\nOriginal Data: ";
+
+    for (int value : data)
     {
-        result.push_back(value);
+        cout << value << " ";
     }
 
-    return result;
+    cout << "\n\nProcessing Steps:\n";
+    cout << "1. Filtering negative numbers.\n";
+    cout << "2. Selecting positive numbers.\n";
+    cout << "3. Multiplying each number by 2.\n";
+
+    cout << "\nProcessed Data: ";
+
+    for (int value : result)
+    {
+        cout << value << " ";
+    }
+
+    cout << "\n\n========== PROCESSING SUMMARY ==========\n";
+
+    cout << "Total Original Elements: "
+         << data.size() << endl;
+
+    cout << "Total Processed Elements: "
+         << result.size() << endl;
+
+    cout << "Negative Elements Removed: "
+         << data.size() - result.size() << endl;
+
+    cout << "\nProcessing Completed Successfully!\n";
+    cout << "====================================\n";
+
+    return 0;
 }
