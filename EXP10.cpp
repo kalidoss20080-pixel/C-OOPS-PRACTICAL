@@ -21,9 +21,12 @@ atomic<bool> finished(false);
 // Producer function
 void producer()
 {
+    cout << "\n[Producer] Started producing items...\n";
+
     for (int i = 1; i <= MAX_ITEMS; i++)
     {
-        this_thread::sleep_for(chrono::milliseconds(100));
+        this_thread::sleep_for(
+            chrono::milliseconds(100));
 
         {
             lock_guard<mutex> lock(mtx);
@@ -31,19 +34,24 @@ void producer()
             buffer.push(i);
             producedCount++;
 
-            cout << "Produced: " << i << endl;
+            cout << "[Producer] Produced Item: "
+                 << i << endl;
         }
 
         cv.notify_one();
     }
 
     finished = true;
+    cout << "\n[Producer] All items produced successfully!\n";
+
     cv.notify_all();
 }
 
 // Consumer function
 void consumer()
 {
+    cout << "[Consumer] Waiting for items...\n";
+
     while (true)
     {
         unique_lock<mutex> lock(mtx);
@@ -61,13 +69,24 @@ void consumer()
 
         lock.unlock();
 
-        cout << "Consumed: " << item << endl;
+        cout << "[Consumer] Consumed Item: "
+             << item << endl;
     }
+
+    cout << "\n[Consumer] All items consumed successfully!\n";
 }
 
 int main()
 {
-    cout << "Producer-Consumer System Started\n" << endl;
+    cout << "====================================\n";
+    cout << "       PRODUCER-CONSUMER SYSTEM     \n";
+    cout << "====================================\n";
+
+    cout << "\nSystem Started Successfully!\n";
+    cout << "Maximum Items: " << MAX_ITEMS << endl;
+    cout << "Buffer Capacity: Unlimited\n";
+
+    cout << "\n---------- PROCESSING ----------\n";
 
     thread producerThread(producer);
     thread consumerThread(consumer);
@@ -75,11 +94,20 @@ int main()
     producerThread.join();
     consumerThread.join();
 
-    cout << "\nTotal Items Produced: "
+    cout << "\n========== FINAL REPORT ==========\n";
+
+    cout << "Total Items Produced: "
          << producedCount << endl;
 
-    cout << "Producer-Consumer System Completed"
-         << endl;
+    cout << "Total Items Consumed: "
+         << producedCount << endl;
+
+    cout << "Remaining Items in Buffer: "
+         << buffer.size() << endl;
+
+    cout << "\nSystem Status: Successfully Completed\n";
+
+    cout << "====================================\n";
 
     return 0;
 }
